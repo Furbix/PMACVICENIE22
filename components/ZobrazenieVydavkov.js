@@ -1,16 +1,31 @@
-import { useContext } from "react";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
+
 import SumaVydavkov from "./SumaVydavkov";
 import ZoznamVydavkov from "./ZoznamVydavkov";
+import FiltrovanieVydavkov from "./FiltrovanieVydavkov";
 
 import { GlobalStyles } from "../constant/styles";
-import { VydavkyContext } from "../store/vydavky-context";
 
 export default function ZobrazenieVydavkov({ vydavky, pocetDniVydavkov }) {
+  const [search, setSearch] = useState("");
+
+  function filtrovanieTextInput(inputText) {
+    setSearch(inputText);
+  }
+
+  const filtrovaneVydavky = vydavky.filter((vyd) =>
+    (vyd.popis ?? "").toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
-      <SumaVydavkov vydavky={vydavky} pocetDni={pocetDniVydavkov} />
-      <ZoznamVydavkov vydavky={vydavky} />
+      <SumaVydavkov vydavky={filtrovaneVydavky} pocetDni={pocetDniVydavkov} />
+      <FiltrovanieVydavkov
+        value={search}
+        filtrovanieTextInput={filtrovanieTextInput}
+      />
+      <ZoznamVydavkov vydavky={filtrovaneVydavky} />
     </View>
   );
 }
